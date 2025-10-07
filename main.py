@@ -1,16 +1,26 @@
-# This is a sample Python script.
+import csv
 
-# Press Shift+F10 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+sales_data = {}
+with open("sales.csv", "r",encoding="utf-8-sig", errors="replace") as file:
+    reader = csv.DictReader(file)
+    for row in reader:
+        product = row["Product"]
+        quantity = int(row["Quantity"])
+        price = int(row["Price"])
+        total = quantity * price
+
+        if product in sales_data:
+            sales_data[product] += total
+        else:
+            sales_data[product] = total
 
 
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press Ctrl+F8 to toggle the breakpoint.
+with open("sales_summary.csv", "w", newline="", encoding="utf-8") as file:
+    writer = csv.writer(file)
+    writer.writerow(["Product", "TotalSales"])
+    for product, total_sales in sales_data.items():
+        writer.writerow([product, total_sales])
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
-
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+best_product = max(sales_data, key=sales_data.get)
+print(f"📌 محصول پرفروش: {best_product} با فروش {sales_data[best_product]}")
